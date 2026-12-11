@@ -1,0 +1,92 @@
+<%- include('partials/head', { judul: 'Pengaduan' }) %>
+
+<div class="container py-4" style="max-width:1000px">
+  <div class="crumb"><a href="/">Beranda</a> / Pengaduan</div>
+  <div class="section-t mb-1">Pengaduan dan keluhan</div>
+  <div class="section-s mb-4">
+    Setiap keluhan mendapat nomor tiket. Balasan pertama maksimal satu kali dua puluh empat jam
+    pada hari kerja.
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card-soft">
+        <div class="head">Buat tiket baru</div>
+        <div class="body">
+          <form method="post" action="/pengaduan">
+            <div class="mb-3">
+              <label class="form-label" for="pesanan_id">Pesanan terkait (opsional)</label>
+              <select class="form-select" id="pesanan_id" name="pesanan_id">
+                <option value="">Tidak terkait pesanan tertentu</option>
+                <% pesanan.forEach(function (p) { %>
+                  <option value="<%= p.id %>"><%= p.kode %> · <%= rupiah(p.total) %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="kategori">Kategori</label>
+              <select class="form-select" id="kategori" name="kategori">
+                <option value="mutu">Mutu biji</option>
+                <option value="pengiriman">Pengiriman</option>
+                <option value="pembayaran">Pembayaran</option>
+                <option value="lain">Lain-lain</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="isi">Uraian keluhan</label>
+              <textarea class="form-control" id="isi" name="isi" rows="4" required minlength="15"
+                        placeholder="Sebutkan kondisi yang terjadi, jumlah karung, dan tanggal terima"></textarea>
+              <div class="form-text">Minimal 15 karakter. Semakin rinci, semakin cepat ditangani.</div>
+            </div>
+            <button class="btn btn-leaf w-100" type="submit">Kirim pengaduan</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="card-soft">
+        <div class="head">Tiket saya</div>
+        <div class="wrap-tbl">
+          <table class="tbl">
+            <thead>
+              <tr><th>Tiket</th><th>Kategori</th><th>Status</th><th>Tanggapan admin</th></tr>
+            </thead>
+            <tbody>
+            <% if (daftar.length === 0) { %>
+              <tr><td colspan="4"><div class="empty" style="padding:28px 10px">
+                <span class="ic">◌</span>Belum ada pengaduan.
+              </div></td></tr>
+            <% } %>
+            <% daftar.forEach(function (t) { %>
+              <tr>
+                <td>
+                  <div style="font-weight:620"><%= t.tiket %></div>
+                  <div class="prod-meta"><%= tanggal(t.dibuat) %></div>
+                </td>
+                <td><%= t.kategori %></td>
+                <td>
+                  <span class="pill <%= t.status === 'selesai' ? '' : (t.status === 'terbuka' ? 'pill-warn' : 'pill-off') %>">
+                    <%= t.status %>
+                  </span>
+                </td>
+                <td style="font-size:13px;color:var(--ink-soft)">
+                  <%= t.tanggapan || 'Belum ditanggapi' %>
+                </td>
+              </tr>
+            <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="alert-soft mt-4" style="font-size:13px">
+        <span>i</span>
+        <span>Keluhan mutu diselesaikan maksimal tiga hari kerja. Pilihannya penggantian
+          barang atau potongan pada pesanan berikutnya.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

@@ -1,0 +1,72 @@
+<%- include('partials/head', { judul: 'Minta Sampel' }) %>
+
+<div class="container py-4" style="max-width:1000px">
+  <div class="crumb"><a href="/">Beranda</a> / <a href="/profil">Profil</a> / Sampel</div>
+  <div class="section-t mb-1">Minta sampel kopi</div>
+  <div class="section-s mb-4">
+    Sebelum memesan dalam jumlah besar, minta 100 sampai 500 gram untuk uji racikan.
+    Admin membalas maksimal satu hari kerja.
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card-soft">
+        <div class="head">Formulir permintaan</div>
+        <div class="body">
+          <form method="post" action="/sampel">
+            <div class="mb-3">
+              <label class="form-label" for="produk_id">Jenis kopi</label>
+              <select class="form-select" id="produk_id" name="produk_id" required>
+                <% produk.forEach(function (p) { %>
+                  <option value="<%= p.id %>"><%= p.nama %> · <%= p.asal %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="gram">Berat sampel (gram)</label>
+              <input class="form-control" id="gram" name="gram" type="number"
+                     min="100" max="500" step="50" value="200" required>
+              <div class="form-text">Antara 100 sampai 500 gram.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="tujuan">Rencana penggunaan</label>
+              <textarea class="form-control" id="tujuan" name="tujuan" rows="3"
+                        placeholder="Contoh: uji racikan blend untuk menu bulan depan"></textarea>
+            </div>
+            <button class="btn btn-leaf w-100" type="submit">Kirim permintaan</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="card-soft">
+        <div class="head">Permintaan saya</div>
+        <div class="wrap-tbl">
+          <table class="tbl">
+            <thead>
+              <tr><th>Tanggal</th><th>Produk</th><th class="num">Gram</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+            <% if (riwayat.length === 0) { %>
+              <tr><td colspan="4"><div class="empty" style="padding:28px 10px">
+                <span class="ic">◌</span>Belum ada permintaan sampel.
+              </div></td></tr>
+            <% } %>
+            <% riwayat.forEach(function (s) { %>
+              <tr>
+                <td><%= tanggal(s.dibuat) %></td>
+                <td><%= s.nama %></td>
+                <td class="num"><%= s.gram %></td>
+                <td><span class="pill <%= s.status === 'baru' ? 'pill-warn' : '' %>"><%= s.status %></span></td>
+              </tr>
+            <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

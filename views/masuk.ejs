@@ -1,0 +1,46 @@
+<%- include('partials/head', { judul: 'Masuk' }) %>
+
+<div class="container py-5" style="max-width:520px">
+  <div class="card-soft">
+    <div class="head">Masuk ke akun</div>
+    <div class="body">
+      <form method="post" action="/masuk">
+        <div class="mb-3">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-control" id="email" name="email" type="email" required
+                 autocomplete="username" placeholder="nama@email.com">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="sandi">Kata sandi</label>
+          <input class="form-control" id="sandi" name="sandi" type="password" required
+                 autocomplete="current-password" placeholder="Kata sandi">
+        </div>
+        <button class="btn btn-leaf w-100" type="submit">Masuk</button>
+      </form>
+      <div class="form-text text-center mt-3">
+        Belum punya akun? <a href="/daftar">Daftar</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-soft mt-3">
+    <div class="body">
+      <div style="font-size:12.5px;font-weight:650;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">
+        Akun demo untuk pengujian
+      </div>
+      <div class="wrap-tbl">
+        <table class="tbl">
+          <tbody>
+            <tr><td>Admin</td><td>admin@masgart.test</td><td class="num">admin123</td></tr>
+            <tr><td>Kedai kopi</td><td>kedai@masgart.test</td><td class="num">kedai123</td></tr>
+            <tr><td>Roastery</td><td>roastery@masgart.test</td><td class="num">roastery123</td></tr>
+            <tr><td>Pengepul</td><td>pengepul@masgart.test</td><td class="num">pengepul123</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="form-text mt-2">Data ini dibuat oleh <code>node seed.js</code>.</div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

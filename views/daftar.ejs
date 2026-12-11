@@ -1,0 +1,82 @@
+<%- include('partials/head', { judul: 'Daftar' }) %>
+
+<div class="container py-5" style="max-width:1000px">
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-6">
+      <div class="card-soft">
+        <div class="head">Buat akun pelanggan</div>
+        <div class="body">
+          <form method="post" action="/daftar" novalidate>
+            <div class="mb-3">
+              <label class="form-label" for="nama">Nama penanggung jawab</label>
+              <input class="form-control" id="nama" name="nama" required maxlength="80"
+                     placeholder="Nama Anda">
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="usaha">Nama usaha (opsional)</label>
+              <input class="form-control" id="usaha" name="usaha" maxlength="80"
+                     placeholder="Contoh: Kedai Kopi Bantul">
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label class="form-label" for="email">Email</label>
+                <input class="form-control" id="email" name="email" type="email" required
+                       placeholder="nama@email.com">
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label" for="telepon">Nomor WhatsApp</label>
+                <input class="form-control" id="telepon" name="telepon" maxlength="20"
+                       placeholder="08xx">
+              </div>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label class="form-label" for="sandi">Kata sandi</label>
+                <input class="form-control" id="sandi" name="sandi" type="password" required
+                       minlength="6" placeholder="Minimal 6 karakter">
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label" for="segmen">Jenis usaha</label>
+                <select class="form-select" id="segmen" name="segmen">
+                  <option value="kedai kopi">Kedai kopi</option>
+                  <option value="roastery">Roastery / reseller</option>
+                  <option value="pengepul">Pengepul</option>
+                  <option value="konsumen rumahan">Konsumen rumahan</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-leaf w-100" type="submit">Daftar</button>
+            <div class="form-text text-center mt-3">
+              Sudah punya akun? <a href="/masuk">Masuk di sini</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card-soft">
+        <div class="body">
+          <div class="section-t" style="font-size:16px">Kenapa perlu akun</div>
+          <div class="section-s mt-2 mb-3">
+            Akun membuat pesanan dan poin Anda tersimpan, bukan hanya jadi percakapan
+            di WhatsApp yang mudah hilang.
+          </div>
+          <ul style="padding-left:18px;color:var(--ink-soft);font-size:14px;line-height:2">
+            <li>Bonus 50 poin langsung saat pendaftaran</li>
+            <li>Riwayat pesanan dan statusnya bisa dilihat sendiri</li>
+            <li>Bisa mengajukan sampel sebelum membeli dalam jumlah besar</li>
+            <li>Keluhan punya nomor tiket, jadi tidak tenggelam</li>
+          </ul>
+          <hr style="border-color:var(--line)">
+          <div class="form-text">
+            Jenis usaha yang Anda pilih dipakai untuk mengelompokkan pelanggan.
+            Ini menentukan penawaran yang Anda terima nanti.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

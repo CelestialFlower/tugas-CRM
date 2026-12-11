@@ -1,0 +1,77 @@
+<%- include('partials/head', { judul: p.nama }) %>
+
+<div class="container py-4" style="max-width:1140px">
+  <div class="crumb"><a href="/">Beranda</a> / <a href="/produk">Katalog</a> / <%= p.nama %></div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card-soft overflow-hidden">
+        <div class="prod-art" style="aspect-ratio:4/3">
+          <img src="/img/produk/<%= p.kode %>.jpg" alt="<%= p.nama %>"
+              onerror="this.style.display='none'">
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <span class="pill pill-sand mb-2"><%= p.kode %></span>
+      <h1 style="font-size:26px;font-weight:730;letter-spacing:-.02em;margin:6px 0 8px"><%= p.nama %></h1>
+      <div class="prod-meta mb-3"><%= p.asal %> · <%= p.proses %> · <%= p.ketinggian %></div>
+
+      <div class="d-flex align-items-baseline gap-3 mb-3">
+        <div class="price" style="font-size:26px"><%= rupiah(p.harga_kg) %> <small>/kg</small></div>
+        <span class="pill <%= p.stok_kg <= 50 ? 'pill-warn' : '' %>">sisa stok <%= p.stok_kg %> kg</span>
+      </div>
+
+      <p style="color:var(--ink-soft);font-size:14.5px"><%= p.catatan %></p>
+
+      <div class="card-soft mt-3">
+        <div class="body">
+          <form method="post" action="/keranjang/tambah" class="row g-3 align-items-end">
+            <input type="hidden" name="produk_id" value="<%= p.id %>">
+            <div class="col-sm-4">
+              <label class="form-label" for="qty">Jumlah (kg)</label>
+              <input class="form-control" id="qty" type="number" name="qty_kg"
+                     min="0.5" max="<%= p.stok_kg %>" step="0.5" value="5" required>
+            </div>
+            <div class="col-sm-8 d-flex gap-2">
+              <button class="btn btn-leaf flex-grow-1" type="submit">Tambah ke keranjang</button>
+              <a class="btn btn-line" href="/keranjang">Keranjang</a>
+            </div>
+            <div class="col-12 form-text">
+              Minimum 0,5 kg. Pesanan di atas Rp 1.000.000 mendapat gratis ongkir.
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <% if (!user) { %>
+        <div class="form-text mt-2">
+          Belum punya akun? <a href="/daftar">Daftar dulu</a> supaya poin loyalitas tercatat.
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="mt-5">
+    <div class="section-t mb-3" style="font-size:16px">Sering dibandingkan</div>
+    <div class="row g-4">
+      <% lain.forEach(function (q) { %>
+        <div class="col-md-4">
+          <div class="prod-card">
+            <div class="prod-body">
+              <div class="prod-name"><%= q.nama %></div>
+              <div class="prod-meta"><%= q.asal %> · <%= q.proses %></div>
+              <div class="d-flex justify-content-between align-items-center mt-auto">
+                <div class="price" style="font-size:15px"><%= rupiah(q.harga_kg) %> <small>/kg</small></div>
+                <a class="btn btn-line btn-sm" href="/produk/<%= q.id %>">Lihat</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

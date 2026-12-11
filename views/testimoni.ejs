@@ -1,0 +1,112 @@
+<%- include('partials/head', { judul: 'Testimoni' }) %>
+
+<div class="container py-4" style="max-width:1000px">
+  <div class="crumb"><a href="/">Beranda</a> / Testimoni</div>
+  <div class="section-t mb-1">Testimoni pelanggan</div>
+  <div class="section-s mb-4">
+    Ulasan yang tampil di sini sudah melewati moderasi admin. Yang belum disetujui
+    tidak akan terlihat publik.
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <% if (daftar.length === 0) { %>
+        <div class="card-soft"><div class="empty">
+          <span class="ic">◌</span>Belum ada ulasan yang tayang.
+        </div></div>
+      <% } %>
+      <div class="d-flex flex-column gap-3">
+      <% daftar.forEach(function (t) { %>
+        <div class="card-soft">
+          <div class="body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <div style="font-weight:640;font-size:14.5px"><%= t.nama %></div>
+                <div class="prod-meta"><%= t.usaha || 'Pelanggan' %> · <%= tanggal(t.dibuat) %></div>
+              </div>
+              <div class="stars"><%= '★'.repeat(t.rating) %><span style="opacity:.25"><%= '★'.repeat(5 - t.rating) %></span></div>
+            </div>
+            <div style="font-size:14px;color:var(--ink-soft)"><%= t.isi %></div>
+          </div>
+        </div>
+      <% }) %>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <% if (!user) { %>
+        <div class="card-soft"><div class="body">
+          <div class="section-t" style="font-size:15px">Ingin menulis ulasan?</div>
+          <div class="section-s mt-2 mb-3">Masuk dulu, lalu ulasan bisa dikirim setelah pesanan selesai.</div>
+          <a class="btn btn-leaf w-100" href="/masuk">Masuk</a>
+        </div></div>
+      <% } else { %>
+        <div class="card-soft">
+          <div class="head">Tulis ulasan</div>
+          <div class="body">
+            <% if (pesananSelesai.length === 0) { %>
+              <div class="form-text">
+                Ulasan bisa dikirim setelah ada pesanan berstatus selesai.
+                <a href="/produk">Pesan dulu</a>.
+              </div>
+            <% } else { %>
+              <form method="post" action="/testimoni">
+                <div class="mb-3">
+                  <label class="form-label" for="pesanan_id">Pesanan</label>
+                  <select class="form-select" id="pesanan_id" name="pesanan_id">
+                    <% pesananSelesai.forEach(function (p) { %>
+                      <option value="<%= p.id %>"><%= p.kode %> · <%= tanggal(p.dibuat) %></option>
+                    <% }) %>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="rating">Rating</label>
+                  <select class="form-select" id="rating" name="rating" required>
+                    <option value="5">5 · sangat puas</option>
+                    <option value="4">4 · puas</option>
+                    <option value="3">3 · cukup</option>
+                    <option value="2">2 · kurang</option>
+                    <option value="1">1 · kecewa</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="isi">Ulasan</label>
+                  <textarea class="form-control" id="isi" name="isi" rows="4" required
+                            minlength="10" placeholder="Ceritakan mutu biji, aroma, atau pelayanannya"></textarea>
+                </div>
+                <button class="btn btn-leaf w-100" type="submit">Kirim ulasan</button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+
+        <% if (punyaSendiri.length > 0) { %>
+          <div class="card-soft mt-4">
+            <div class="head">Ulasan saya</div>
+            <div class="wrap-tbl">
+              <table class="tbl">
+                <tbody>
+                <% punyaSendiri.forEach(function (t) { %>
+                  <tr>
+                    <td>
+                      <div class="stars" style="font-size:12px"><%= '★'.repeat(t.rating) %></div>
+                      <div style="font-size:13px"><%= t.isi %></div>
+                    </td>
+                    <td class="num">
+                      <span class="pill <%= t.tayang ? '' : 'pill-warn' %>">
+                        <%= t.tayang ? 'tayang' : 'menunggu' %>
+                      </span>
+                    </td>
+                  </tr>
+                <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        <% } %>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

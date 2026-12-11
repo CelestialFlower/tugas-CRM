@@ -1,0 +1,14 @@
+<%- include('partials/head', { judul: judul }) %>
+
+<div class="container py-5" style="max-width:620px">
+  <div class="card-soft">
+    <div class="body text-center py-5">
+      <div style="font-size:13px;letter-spacing:.08em;color:var(--ink-soft);text-transform:uppercase">Kode <%= kode %></div>
+      <h1 style="font-size:22px;font-weight:720;margin:8px 0 10px;letter-spacing:-.01em"><%= judul %></h1>
+      <p style="color:var(--ink-soft);font-size:14.5px;margin-bottom:22px"><%= isi %></p>
+      <a class="btn btn-leaf" href="/">Kembali ke beranda</a>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

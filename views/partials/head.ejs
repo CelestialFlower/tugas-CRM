@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= judul %> · Kopi Masgart Jaya</title>
+<link rel="stylesheet" href="/vendor/bootstrap.min.css">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="inner">
+    <a class="brand" href="/">
+      <span class="brand-mark">KM</span>
+      <span>Kopi Masgart Jaya</span>
+    </a>
+
+    <nav class="d-none d-md-flex align-items-center gap-4">
+      <a class="navlink <%= aktif === 'beranda' ? 'on' : '' %>" href="/">Beranda</a>
+      <a class="navlink <%= aktif === 'produk' ? 'on' : '' %>" href="/produk">Produk</a>
+      <a class="navlink <%= aktif === 'testimoni' ? 'on' : '' %>" href="/testimoni">Testimoni</a>
+      <% if (user) { %>
+        <a class="navlink <%= aktif === 'pengaduan' ? 'on' : '' %>" href="/pengaduan">Pengaduan</a>
+      <% } %>
+      <% if (user && user.role === 'admin') { %>
+        <a class="navlink <%= aktif === 'admin' ? 'on' : '' %>" href="/admin">Admin</a>
+      <% } %>
+    </nav>
+
+    <div class="nav-right">
+      <a class="cart-btn" href="/keranjang">
+        Keranjang
+        <% if (jumlahKeranjang > 0) { %><span class="cart-count"><%= jumlahKeranjang %></span><% } %>
+      </a>
+
+      <% if (user) { %>
+        <a class="navlink <%= aktif === 'profil' ? 'on' : '' %>" href="/profil"><%= user.nama.split(' ')[0] %></a>
+        <form method="post" action="/keluar" class="m-0">
+          <button class="btn btn-line btn-sm" type="submit">Keluar</button>
+        </form>
+      <% } else { %>
+        <a class="navlink" href="/masuk">Masuk</a>
+        <a class="btn btn-leaf btn-sm" href="/daftar">Daftar</a>
+      <% } %>
+    </div>
+
+    <nav class="nav-mobile d-md-none">
+      <a class="navlink <%= aktif === 'beranda' ? 'on' : '' %>" href="/">Beranda</a>
+      <a class="navlink <%= aktif === 'produk' ? 'on' : '' %>" href="/produk">Produk</a>
+      <a class="navlink <%= aktif === 'testimoni' ? 'on' : '' %>" href="/testimoni">Testimoni</a>
+      <% if (user) { %>
+        <a class="navlink <%= aktif === 'pengaduan' ? 'on' : '' %>" href="/pengaduan">Pengaduan</a>
+      <% } %>
+      <% if (user && user.role === 'admin') { %>
+        <a class="navlink <%= aktif === 'admin' ? 'on' : '' %>" href="/admin">Admin</a>
+      <% } %>
+    </nav>
+  </div>
+</header>
+
+<main>
+<% if (info) { %>
+  <div class="container" style="max-width:1140px;padding-top:16px">
+    <div class="alert-soft alert-ok"><span>✓</span><span><%= info %></span></div>
+  </div>
+<% } %>
+<% if (galat) { %>
+  <div class="container" style="max-width:1140px;padding-top:16px">
+    <div class="alert-soft alert-no"><span>!</span><span><%= galat %></span></div>
+  </div>
+<% } %>

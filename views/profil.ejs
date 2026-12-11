@@ -1,0 +1,144 @@
+<%- include('partials/head', { judul: 'Profil' }) %>
+
+<%
+  const batas = u.level === 'Platinum' ? null : (u.level === 'Gold' ? 15000000 : 5000000);
+  const sisa = batas ? Math.max(batas - totalBelanja, 0) : 0;
+  const persen = batas ? Math.min(100, Math.round(totalBelanja / batas * 100)) : 100;
+%>
+
+<div class="container py-4" style="max-width:1140px">
+  <div class="crumb"><a href="/">Beranda</a> / Profil</div>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card-soft">
+        <div class="body">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="brand-mark" style="width:44px;height:44px;font-size:16px;border-radius:12px">
+              <%= u.nama.charAt(0) %>
+            </div>
+            <div>
+              <div style="font-weight:680;font-size:15.5px"><%= u.nama %></div>
+              <div class="prod-meta"><%= u.email %></div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mb-3 flex-wrap">
+            <span class="pill <%= u.level === 'Platinum' ? 'pill-sand' : '' %>">Member <%= u.level %></span>
+            <span class="pill pill-off"><%= u.segmen %></span>
+          </div>
+
+          <div class="d-flex justify-content-between mb-1" style="font-size:13px">
+            <span style="color:var(--ink-soft)">Total belanja</span>
+            <span style="font-weight:620"><%= rupiah(totalBelanja) %></span>
+          </div>
+
+          <% if (batas) { %>
+            <div style="height:8px;background:var(--surface);border-radius:99px;overflow:hidden;margin:8px 0">
+              <div style="height:100%;width:<%= persen %>%;background:var(--cta)"></div>
+            </div>
+            <div class="form-text">
+              <%= rupiah(sisa) %> lagi menuju <%= u.level === 'Silver' ? 'Gold' : 'Platinum' %>.
+            </div>
+          <% } else { %>
+            <div class="form-text">Level tertinggi sudah tercapai. Prioritas stok berlaku.</div>
+          <% } %>
+
+          <hr style="border-color:var(--line)">
+          <div class="d-flex justify-content-between align-items-baseline">
+            <span style="color:var(--ink-soft);font-size:13px">Poin aktif</span>
+            <span class="price"><%= u.poin %> <small>poin</small></span>
+          </div>
+          <div class="form-text mt-1">Setara potongan <%= rupiah(Math.floor(u.poin / 500) * 75000) %>.</div>
+
+          <a class="btn btn-line btn-sm w-100 mt-3" href="/sampel">Minta sampel kopi</a>
+          <a class="btn btn-line btn-sm w-100 mt-2" href="/pengaduan">Ajukan pengaduan</a>
+        </div>
+      </div>
+
+      <div class="card-soft mt-4">
+        <div class="head">Riwayat poin</div>
+        <div class="wrap-tbl">
+          <table class="tbl">
+            <tbody>
+            <% if (poin.length === 0) { %>
+              <tr><td class="form-text">Belum ada perolehan poin.</td></tr>
+            <% } %>
+            <% poin.forEach(function (r) { %>
+              <tr>
+                <td>
+                  <div style="font-size:13px"><%= r.ket || r.jenis %></div>
+                  <div class="prod-meta"><%= tanggal(r.dibuat) %></div>
+                </td>
+                <td class="num" style="font-weight:620;color:<%= r.poin < 0 ? 'var(--danger)' : 'var(--leaf)' %>">
+                  <%= (r.poin > 0 ? '+' : '') + r.poin %>
+                </td>
+              </tr>
+            <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="card-soft">
+        <div class="head">
+          <span>Riwayat pesanan</span>
+          <a href="/produk" style="font-size:13px">Pesan lagi</a>
+        </div>
+        <div class="wrap-tbl">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Tanggal</th>
+                <th>Produk</th>
+                <th class="num">Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+            <% if (pesanan.length === 0) { %>
+              <tr><td colspan="5">
+                <div class="empty" style="padding:30px 10px">
+                  <span class="ic">◌</span>
+                  Belum ada pesanan. <a href="/produk">Mulai dari katalog</a>.
+                </div>
+              </td></tr>
+            <% } %>
+            <% pesanan.forEach(function (p) { %>
+              <tr>
+                <td style="font-weight:620"><%= p.kode %></td>
+                <td><%= tanggal(p.dibuat) %></td>
+                <td>
+                  <% (peta.get(p.id) || []).forEach(function (i) { %>
+                    <div style="font-size:13px"><%= i.nama %> · <%= i.qty_kg %> kg</div>
+                  <% }) %>
+                </td>
+                <td class="num"><%= rupiah(p.total) %></td>
+                <td>
+                  <%
+                    const warna = p.status === 'selesai' ? 'pill'
+                      : p.status === 'batal' ? 'pill pill-off'
+                      : p.status === 'menunggu' ? 'pill pill-warn' : 'pill';
+                  %>
+                  <span class="<%= warna %>"><%= p.status %></span>
+                </td>
+              </tr>
+            <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="alert-soft mt-4" style="font-size:13px">
+        <span>i</span>
+        <span>Poin baru masuk setelah admin menandai pesanan <strong>selesai</strong>.
+          Pesanan yang dibatalkan tidak menghasilkan poin.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

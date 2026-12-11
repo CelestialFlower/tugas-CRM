@@ -1,0 +1,74 @@
+<%- include('partials/head', { judul: 'Katalog' }) %>
+
+<div class="container py-4" style="max-width:1140px">
+  <div class="crumb"><a href="/">Beranda</a> / Katalog</div>
+  <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+    <div>
+      <div class="section-t">Katalog kopi</div>
+      <div class="section-s"><%= produk.length %> produk tersedia dari gudang Bengkulu.</div>
+    </div>
+
+    <form class="d-flex gap-2 align-items-end flex-wrap" method="get" action="/produk">
+      <div>
+        <label class="form-label" for="asal">Asal daerah</label>
+        <select class="form-select" id="asal" name="asal" style="min-width:150px">
+          <option value="">Semua asal</option>
+          <% daftarAsal.forEach(function (a) { %>
+            <option value="<%= a %>" <%= asal === a ? 'selected' : '' %>><%= a %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="urut">Urutkan</label>
+        <select class="form-select" id="urut" name="urut" style="min-width:140px">
+          <option value="baru" <%= urut === 'baru' ? 'selected' : '' %>>Default</option>
+          <option value="murah" <%= urut === 'murah' ? 'selected' : '' %>>Harga terendah</option>
+          <option value="mahal" <%= urut === 'mahal' ? 'selected' : '' %>>Harga tertinggi</option>
+        </select>
+      </div>
+      <button class="btn btn-leaf" type="submit">Terapkan</button>
+    </form>
+  </div>
+
+  <% if (produk.length === 0) { %>
+    <div class="card-soft"><div class="empty">
+      <span class="ic">◌</span>
+      Belum ada produk yang cocok dengan penyaring itu.
+      <div class="mt-2"><a href="/produk">Hapus penyaring</a></div>
+    </div></div>
+  <% } else { %>
+    <div class="row g-4">
+      <% produk.forEach(function (p) { %>
+        <div class="col-sm-6 col-lg-4">
+          <div class="prod-card">
+            <div class="prod-art">
+              <img src="/img/produk/<%= p.kode %>.jpg" alt="<%= p.nama %>"
+                  onerror="this.style.display='none'">
+            </div>
+            <div class="prod-body">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div class="prod-name"><%= p.nama %></div>
+                <span class="pill pill-sand"><%= p.kode %></span>
+              </div>
+              <div class="prod-meta"><%= p.asal %> · <%= p.proses %></div>
+              <div class="prod-meta"><%= p.ketinggian %></div>
+              <div class="d-flex justify-content-between align-items-center mt-auto">
+                <div class="price"><%= rupiah(p.harga_kg) %> <small>/kg</small></div>
+                <span class="pill <%= p.stok_kg <= 50 ? 'pill-warn' : '' %>">stok <%= p.stok_kg %> kg</span>
+              </div>
+              <form method="post" action="/keranjang/tambah" class="d-flex gap-2 mt-1">
+                <input type="hidden" name="produk_id" value="<%= p.id %>">
+                <input class="form-control form-control-sm qty-input" type="number"
+                       name="qty_kg" min="0.5" step="0.5" value="5" aria-label="Jumlah kilogram">
+                <button class="btn btn-leaf btn-sm flex-grow-1" type="submit">Tambah</button>
+              </form>
+              <a class="btn btn-line btn-sm" href="/produk/<%= p.id %>">Detail produk</a>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/foot') %>

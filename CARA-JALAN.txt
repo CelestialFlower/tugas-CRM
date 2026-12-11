@@ -1,0 +1,153 @@
+==========================================================
+ CARA MENJALANKAN e-CRM KOPI MASGART JAYA
+ Untuk anggota kelompok yang baru menerima file zip
+==========================================================
+
+Baca ini dulu sebelum melakukan apa pun.
+
+
+LANGKAH 1 - SIMPAN FILE ZIP
+----------------------------------------------------------
+ Simpan file zip yang dikirim ketua kelompok ke komputer.
+ Jangan simpan di dalam flashdisk dan jangan langsung dijalankan
+ dari dalam zip. Harus diekstrak dulu.
+
+
+LANGKAH 2 - EKSTRAK
+----------------------------------------------------------
+ Klik kanan file zip, pilih "Extract All" atau "Ekstrak Semua".
+
+ Simpan ke tempat yang mudah diingat, contohnya:
+   C:\kopi-masgart
+   atau
+   D:\Kuliah\kopi-masgart
+
+ Hindari menyimpan di folder OneDrive, Google Drive, atau folder
+ jaringan. Sering lambat dan kadang gagal.
+
+ Setelah diekstrak, akan ada folder bernama web-kopi-masgart.
+ Di dalamnya ada file bernama start.bat.
+
+
+LANGKAH 3 - PERIKSA DULU (SEKALI SAJA, 10 DETIK)
+----------------------------------------------------------
+ Di dalam folder, klik dua kali file:  cek.bat
+
+ Akan muncul jendela hitam yang memeriksa semua berkas.
+ Tunggu sampai muncul tulisan:
+
+   SEMUA SIAP. Tutup jendela ini, lalu klik dua kali start.bat.
+
+ Kalau muncul tulisan ADA MASALAH, lihat bagian
+ "KALAU ADA MASALAH" di bawah.
+
+
+LANGKAH 4 - JALANKAN
+----------------------------------------------------------
+ Klik dua kali file:  start.bat
+
+ Muncul jendela hitam bertuliskan:
+
+   e-CRM Kopi Masgart Jaya
+   http://localhost:3000
+
+ Lalu browser terbuka sendiri. Kalau tidak terbuka, buka browser
+ manual dan ketik:  http://localhost:3000
+
+ PENTING: jangan tutup jendela hitam itu. Selama jendela itu
+ terbuka, website hidup. Untuk mematikan, tutup jendela hitamnya.
+
+
+LANGKAH 5 - COBA LOGIN
+----------------------------------------------------------
+ Di halaman website, klik "Masuk" di kanan atas, lalu pakai salah
+ satu akun ini:
+
+   Admin
+     email : admin@masgart.test
+     sandi : admin123
+
+   Pelanggan
+     email : kedai@masgart.test
+     sandi : kedai123
+
+ Kalau bisa masuk, berarti semuanya berjalan normal.
+
+
+----------------------------------------------------------
+ TANDA BERHASIL
+----------------------------------------------------------
+ 1. Jendela hitam tetap terbuka dan tidak langsung tertutup
+ 2. Alamat di browser bertuliskan localhost:3000
+ 3. Halaman berwarna krem dan hijau, bukan putih kosong
+ 4. Ada tiga kartu produk kopi di halaman depan
+ 5. Bisa login dengan akun demo di atas
+
+
+----------------------------------------------------------
+ KALAU ADA MASALAH
+----------------------------------------------------------
+ Jendela hitam muncul lalu langsung hilang
+   Berarti ada berkas yang rusak atau hilang.
+   Klik kanan start.bat, pilih "Run as administrator",
+   lalu baca pesan yang muncul.
+
+ Browser bilang "can't reach this page"
+   Server belum selesai menyala. Tunggu 3 detik, lalu refresh.
+   Pastikan jendela hitam masih terbuka.
+
+ Muncul tulisan EADDRINUSE
+   Port 3000 dipakai program lain. Tutup program itu,
+   atau jalankan lewat Command Prompt:
+     set PORT=3001
+     node.exe server.js
+   Lalu buka http://localhost:3001
+
+ Windows Defender muncul peringatan
+   Pilih "More info", lalu "Run anyway". Ini normal karena
+   node.exe adalah program yang belum dikenal Windows.
+
+ Halaman tampil tanpa warna sama sekali
+   Folder public ikut hilang saat ekstrak. Ekstrak ulang,
+   jangan hanya menyalin sebagian berkas.
+
+ Masih bingung
+   Jalankan cek.bat, lalu kirim tangkapan layar jendelanya
+   ke ketua kelompok. Jangan menebak sendiri.
+
+
+----------------------------------------------------------
+ YANG TIDAK PERLU DILAKUKAN
+----------------------------------------------------------
+ - Tidak perlu install Node.js
+ - Tidak perlu install XAMPP, Apache, atau MySQL
+ - Tidak perlu install Composer
+ - Tidak perlu menjalankan npm install
+ - Tidak perlu internet
+
+ Semua yang dibutuhkan sudah ada di dalam folder, termasuk
+ node.exe sebagai program penggeraknya.
+
+
+----------------------------------------------------------
+ KALAU MAU MENGUBAH KODE
+----------------------------------------------------------
+ Untuk sekadar menjalankan, langkah di atas sudah cukup.
+
+ Kalau mau menyunting kode, buka foldernya di VS Code.
+ Berkas yang perlu dikenal:
+   server.js        semua alamat halaman dan logikanya
+   db.js            struktur 8 tabel database
+   views\*.ejs      tampilan tiap halaman
+   public\css\app.css   warna, jarak, tombol
+
+ Setelah mengubah kode, matikan jendela hitam lalu jalankan
+ start.bat lagi. Perubahan langsung terlihat.
+
+
+----------------------------------------------------------
+ CATATAN
+----------------------------------------------------------
+ Data tersimpan di berkas kopi.db.
+ Kalau ingin data kembali bersih seperti awal, hapus kopi.db,
+ lalu jalankan start.bat. Data contoh dibuat ulang otomatis.

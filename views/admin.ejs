@@ -1,0 +1,179 @@
+<%- include('partials/head', { judul: 'Admin' }) %>
+
+<div class="container py-4" style="max-width:1140px">
+  <div class="crumb"><a href="/">Beranda</a> / Admin</div>
+  <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+    <div>
+      <div class="section-t">Panel admin</div>
+      <div class="section-s">Verifikasi pesanan, tanggapi tiket, moderasi ulasan.</div>
+    </div>
+    <span class="pill pill-sand">masuk sebagai <%= user.nama %></span>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="stat-box">
+      <div class="n"><%= stat.pesanan %></div><div class="l">Total pesanan</div>
+    </div></div>
+    <div class="col-6 col-lg-3"><div class="stat-box">
+      <div class="n"><%= stat.menunggu %></div><div class="l">Menunggu verifikasi</div>
+    </div></div>
+    <div class="col-6 col-lg-3"><div class="stat-box">
+      <div class="n"><%= stat.tiket %></div><div class="l">Tiket belum selesai</div>
+    </div></div>
+    <div class="col-6 col-lg-3"><div class="stat-box">
+      <div class="n" style="font-size:19px"><%= rupiah(stat.omzet) %></div>
+      <div class="l">Omzet terkirim dan selesai</div>
+    </div></div>
+  </div>
+
+  <% if (stokRendah.length > 0) { %>
+    <div class="alert-soft mb-4" style="font-size:13px">
+      <span>!</span>
+      <span>Stok menipis:
+        <% stokRendah.forEach(function (s, i) { %><%= s.nama %> (<%= s.stok_kg %> kg)<%= i < stokRendah.length - 1 ? ', ' : '' %><% }) %>
+      </span>
+    </div>
+  <% } %>
+
+  <div class="card-soft mb-4">
+    <div class="head">Pesanan terbaru</div>
+    <div class="wrap-tbl">
+      <table class="tbl">
+        <thead>
+          <tr><th>Kode</th><th>Pembeli</th><th>Tanggal</th><th class="num">Total</th><th>Status</th><th>Ubah status</th></tr>
+        </thead>
+        <tbody>
+        <% if (pesanan.length === 0) { %>
+          <tr><td colspan="6"><div class="empty" style="padding:26px 10px">Belum ada pesanan.</div></td></tr>
+        <% } %>
+        <% pesanan.forEach(function (p) { %>
+          <tr>
+            <td style="font-weight:620"><%= p.kode %></td>
+            <td>
+              <div><%= p.nama %></div>
+              <div class="prod-meta"><%= p.segmen %></div>
+            </td>
+            <td><%= tanggal(p.dibuat) %></td>
+            <td class="num"><%= rupiah(p.total) %></td>
+            <td><span class="pill <%= p.status === 'menunggu' ? 'pill-warn' : (p.status === 'batal' ? 'pill-off' : '') %>"><%= p.status %></span></td>
+            <td>
+              <form method="post" action="/admin/pesanan/<%= p.id %>" class="d-flex gap-1">
+                <select class="form-select form-select-sm" name="status" style="width:118px">
+                  <% ['menunggu','disetujui','diproses','dikirim','selesai','batal'].forEach(function (s) { %>
+                    <option value="<%= s %>" <%= p.status === s ? 'selected' : '' %>><%= s %></option>
+                  <% }) %>
+                </select>
+                <button class="btn btn-line btn-sm" type="submit">Simpan</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card-soft mb-4">
+    <div class="head">Tiket pengaduan</div>
+    <div class="wrap-tbl">
+      <table class="tbl">
+        <thead>
+          <tr><th>Tiket</th><th>Pelanggan</th><th>Keluhan</th><th>Status</th><th>Tanggapi</th></tr>
+        </thead>
+        <tbody>
+        <% if (tiket.length === 0) { %>
+          <tr><td colspan="5"><div class="empty" style="padding:26px 10px">Belum ada pengaduan.</div></td></tr>
+        <% } %>
+        <% tiket.forEach(function (t) { %>
+          <tr>
+            <td style="font-weight:620"><%= t.tiket %><div class="prod-meta"><%= tanggal(t.dibuat) %></div></td>
+            <td><%= t.nama %></td>
+            <td style="max-width:260px"><div style="font-size:13px"><%= t.isi %></div></td>
+            <td><span class="pill <%= t.status === 'selesai' ? '' : 'pill-warn' %>"><%= t.status %></span></td>
+            <td>
+              <form method="post" action="/admin/tiket/<%= t.id %>" class="d-flex flex-column gap-1">
+                <input class="form-control form-control-sm" name="tanggapan"
+                       value="<%= t.tanggapan || '' %>" placeholder="Tulis tanggapan" required>
+                <div class="d-flex gap-1">
+                  <select class="form-select form-select-sm" name="status" style="width:96px">
+                    <option value="diproses" <%= t.status === 'diproses' ? 'selected' : '' %>>diproses</option>
+                    <option value="selesai" <%= t.status === 'selesai' ? 'selected' : '' %>>selesai</option>
+                  </select>
+                  <button class="btn btn-line btn-sm" type="submit">Kirim</button>
+                </div>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card-soft">
+        <div class="head">Moderasi ulasan</div>
+        <div class="wrap-tbl">
+          <table class="tbl">
+            <thead><tr><th>Pelanggan</th><th>Ulasan</th><th>Tampil</th></tr></thead>
+            <tbody>
+            <% if (moderasi.length === 0) { %>
+              <tr><td colspan="3"><div class="empty" style="padding:24px 10px">Belum ada ulasan.</div></td></tr>
+            <% } %>
+            <% moderasi.forEach(function (t) { %>
+              <tr>
+                <td><%= t.nama %><div class="prod-meta"><%= '★'.repeat(t.rating) %></div></td>
+                <td style="max-width:240px;font-size:13px"><%= t.isi %></td>
+                <td>
+                  <form method="post" action="/admin/testimoni/<%= t.id %>" class="m-0">
+                    <input type="hidden" name="tayang" value="<%= t.tayang ? 0 : 1 %>">
+                    <button class="btn btn-line btn-sm" type="submit">
+                      <%= t.tayang ? 'Sembunyikan' : 'Tayangkan' %>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card-soft">
+        <div class="head">Permintaan sampel</div>
+        <div class="wrap-tbl">
+          <table class="tbl">
+            <thead><tr><th>Pemohon</th><th>Produk</th><th>Status</th></tr></thead>
+            <tbody>
+            <% if (sampel.length === 0) { %>
+              <tr><td colspan="3"><div class="empty" style="padding:24px 10px">Belum ada permintaan.</div></td></tr>
+            <% } %>
+            <% sampel.forEach(function (s) { %>
+              <tr>
+                <td><%= s.pemohon %><div class="prod-meta"><%= s.gram %> gram</div></td>
+                <td style="font-size:13px"><%= s.nama %></td>
+                <td>
+                  <form method="post" action="/admin/sampel/<%= s.id %>" class="m-0">
+                    <select class="form-select form-select-sm" name="status" style="width:100px"
+                            onchange="this.form.submit()">
+                      <% ['baru','ditinjau','dikirim','selesai'].forEach(function (st) { %>
+                        <option value="<%= st %>" <%= s.status === st ? 'selected' : '' %>><%= st %></option>
+                      <% }) %>
+                    </select>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>
+

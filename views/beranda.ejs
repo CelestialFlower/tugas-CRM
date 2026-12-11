@@ -1,0 +1,124 @@
+<%- include('partials/head', { judul: 'Beranda' }) %>
+
+<section class="hero">
+  <div class="container" style="max-width:1140px">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="pill mb-3">Panen musim ini sudah masuk gudang</span>
+        <h1>Robusta Bengkulu,<br>langsung dari kebun.</h1>
+        <p class="lead mb-4">
+          Biji kopi robusta dari dataran tinggi Bengkulu. Dijual per kilogram,
+          lengkap dengan asal, proses pascapanen, dan sisa stok yang bisa dilihat
+          sebelum memesan.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-leaf" href="/produk">Lihat katalog</a>
+          <a class="btn btn-line" href="/sampel">Minta sampel</a>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card-soft">
+          <div class="body">
+            <div class="row g-3 text-center">
+              <div class="col-4">
+                <div class="n" style="font-size:24px;font-weight:740"><%= jumlah.produk %></div>
+                <div class="l" style="font-size:12.5px;color:var(--ink-soft)">jenis kopi</div>
+              </div>
+              <div class="col-4">
+                <div class="n" style="font-size:24px;font-weight:740"><%= jumlah.pelanggan %></div>
+                <div class="l" style="font-size:12.5px;color:var(--ink-soft)">pelanggan</div>
+              </div>
+              <div class="col-4">
+                <div class="n" style="font-size:24px;font-weight:740"><%= jumlah.pesanan %></div>
+                <div class="l" style="font-size:12.5px;color:var(--ink-soft)">pesanan</div>
+              </div>
+            </div>
+            <hr style="border-color:var(--line);margin:18px 0">
+            <div style="font-size:13px;color:var(--ink-soft)">
+              Gratis ongkir untuk pesanan di atas Rp 1.000.000.
+              Poin loyalitas masuk setelah pesanan selesai.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5" style="max-width:1140px">
+  <div class="d-flex justify-content-between align-items-end mb-3 flex-wrap gap-2">
+    <div>
+      <div class="section-t">Kopi yang paling dicari</div>
+      <div class="section-s">Tiga pilihan dengan permintaan tertinggi musim ini.</div>
+    </div>
+    <a href="/produk" style="font-size:13.5px">Lihat semua produk →</a>
+  </div>
+
+  <div class="row g-4">
+    <% unggulan.forEach(function (p) { %>
+      <div class="col-md-4">
+        <div class="prod-card">
+          <div class="prod-art">
+            <img src="/img/produk/<%= p.kode %>.jpg" alt="<%= p.nama %>"
+                onerror="this.style.display='none'">
+          </div>
+          <div class="prod-body">
+            <div class="prod-name"><%= p.nama %></div>
+            <div class="prod-meta"><%= p.asal %> · <%= p.proses %> · <%= p.ketinggian %></div>
+            <div class="d-flex justify-content-between align-items-center mt-auto">
+              <div class="price"><%= rupiah(p.harga_kg) %> <small>/kg</small></div>
+              <span class="pill <%= p.stok_kg <= 50 ? 'pill-warn' : '' %>">
+                <%= p.stok_kg <= 50 ? 'stok terbatas' : 'stok ' + p.stok_kg + ' kg' %>
+              </span>
+            </div>
+            <a class="btn btn-line btn-sm w-100 mt-1" href="/produk/<%= p.id %>">Lihat detail</a>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<section style="background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="container py-5" style="max-width:1140px">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="section-t" style="font-size:15.5px">Asal jelas</div>
+        <div class="section-s mt-1">Setiap karung mencantumkan daerah tanam, ketinggian, dan proses
+          pascapanen. Bukan campuran yang tidak diketahui asalnya.</div>
+      </div>
+      <div class="col-md-4">
+        <div class="section-t" style="font-size:15.5px">Stok terbuka</div>
+        <div class="section-s mt-1">Sisa stok tampil di halaman produk dan diperbarui admin.
+          Pesanan yang melebihi stok otomatis ditolak sistem.</div>
+      </div>
+      <div class="col-md-4">
+        <div class="section-t" style="font-size:15.5px">Harga per kilogram</div>
+        <div class="section-s mt-1">Tanpa perantara. Harga yang tampil adalah harga yang dipakai
+          saat checkout, termasuk hitungan poin loyalitas.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<% if (testimoni.length > 0) { %>
+<section class="container py-5" style="max-width:1140px">
+  <div class="section-t mb-1">Kata pelanggan</div>
+  <div class="section-s mb-3">Ulasan dari pembeli yang sudah menyelesaikan pesanan.</div>
+  <div class="row g-4">
+    <% testimoni.forEach(function (t) { %>
+      <div class="col-md-4">
+        <div class="card-soft h-100">
+          <div class="body d-flex flex-column gap-2">
+            <div class="stars"><%= '★'.repeat(t.rating) %><span style="opacity:.25"><%= '★'.repeat(5 - t.rating) %></span></div>
+            <div style="font-size:14px">"<%= t.isi %>"</div>
+            <div class="prod-meta mt-auto"><%= t.nama %><% if (t.usaha) { %> · <%= t.usaha %><% } %></div>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</section>
+<% } %>
+
+<%- include('partials/foot') %>

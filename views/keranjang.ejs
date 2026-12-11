@@ -1,0 +1,110 @@
+<%- include('partials/head', { judul: 'Keranjang' }) %>
+
+<div class="container py-4" style="max-width:1140px">
+  <div class="crumb"><a href="/">Beranda</a> / Keranjang</div>
+  <div class="section-t mb-1">Keranjang</div>
+  <div class="section-s mb-4">Periksa jumlah sebelum mengirim pesanan.</div>
+
+  <% if (baris.length === 0) { %>
+    <div class="card-soft"><div class="empty">
+      <span class="ic">◌</span>
+      Keranjang masih kosong.
+      <div class="mt-3"><a class="btn btn-leaf btn-sm" href="/produk">Lihat katalog</a></div>
+    </div></div>
+  <% } else { %>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card-soft">
+          <div class="head">Item pesanan</div>
+          <div class="wrap-tbl">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Produk</th>
+                  <th class="num">Harga/kg</th>
+                  <th>Jumlah</th>
+                  <th class="num">Subtotal</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+              <% baris.forEach(function (b) { %>
+                <tr>
+                  <td>
+                    <div style="font-weight:620"><%= b.nama %></div>
+                    <div class="prod-meta"><%= b.asal %></div>
+                  </td>
+                  <td class="num"><%= rupiah(b.harga_kg) %></td>
+                  <td>
+                    <form method="post" action="/keranjang/ubah" class="d-flex gap-1">
+                      <input type="hidden" name="produk_id" value="<%= b.id %>">
+                      <input class="form-control form-control-sm" type="number" name="qty_kg"
+                             min="0" max="<%= b.stok_kg %>" step="0.5" value="<%= b.qty %>"
+                             style="width:78px" aria-label="Ubah jumlah">
+                      <button class="btn btn-line btn-sm" type="submit">Ubah</button>
+                    </form>
+                  </td>
+                  <td class="num"><%= rupiah(b.sub) %></td>
+                  <td>
+                    <form method="post" action="/keranjang/hapus" class="m-0">
+                      <input type="hidden" name="produk_id" value="<%= b.id %>">
+                      <button class="btn btn-line btn-sm" type="submit" title="Hapus">×</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card-soft">
+          <div class="head">Ringkasan</div>
+          <div class="body">
+            <div class="d-flex justify-content-between mb-2" style="font-size:14px">
+              <span style="color:var(--ink-soft)">Subtotal</span>
+              <span><%= rupiah(subtotal) %></span>
+            </div>
+            <div class="d-flex justify-content-between mb-2" style="font-size:14px">
+              <span style="color:var(--ink-soft)">Ongkir</span>
+              <span><%= ongkir === 0 ? 'Gratis' : rupiah(ongkir) %></span>
+            </div>
+            <hr style="border-color:var(--line)">
+            <div class="d-flex justify-content-between align-items-baseline mb-3">
+              <span style="font-weight:650">Total</span>
+              <span class="price"><%= rupiah(total) %></span>
+            </div>
+
+            <% if (!user) { %>
+              <div class="alert-soft mb-3" style="font-size:13px">
+                <span>i</span><span>Masuk dulu untuk mengirim pesanan.</span>
+              </div>
+              <a class="btn btn-leaf w-100" href="/masuk">Masuk</a>
+              <a class="btn btn-line w-100 mt-2" href="/daftar">Daftar akun</a>
+            <% } else { %>
+              <form method="post" action="/checkout">
+                <label class="form-label" for="alamat">Alamat kirim</label>
+                <textarea class="form-control mb-2" id="alamat" name="alamat" rows="3"
+                          required minlength="10"
+                          placeholder="Nama jalan, nomor, kelurahan, kota, kode pos"></textarea>
+                <label class="form-label" for="catatan">Catatan (opsional)</label>
+                <input class="form-control mb-3" id="catatan" name="catatan"
+                       placeholder="Contoh: kirim setelah tanggal 10">
+                <button class="btn btn-leaf w-100" type="submit">Kirim pesanan</button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+
+        <div class="form-text mt-3">
+          Poin dihitung 1 poin per Rp 10.000 dari subtotal produk, dan masuk setelah
+          admin menandai pesanan selesai.
+        </div>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/foot') %>
