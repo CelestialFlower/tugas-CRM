@@ -2,7 +2,7 @@
 const db = require('./db');
 const { hashSandi } = require('./auth');
 
-for (const t of ['poin_riwayat', 'pengaduan', 'testimoni', 'sampel',
+for (const t of ['promo', 'poin_riwayat', 'pengaduan', 'testimoni', 'sampel',
                  'pesanan_item', 'pesanan', 'produk', 'users']) {
   db.exec('DELETE FROM ' + t);
   db.exec("DELETE FROM sqlite_sequence WHERE name='" + t + "'");

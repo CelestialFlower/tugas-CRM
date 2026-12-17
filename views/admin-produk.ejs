@@ -1,0 +1,98 @@
+<%- include('partials/head', { judul: 'Kelola produk' }) %>
+
+<div class="container py-4" style="max-width:1140px">
+  <div class="crumb"><a href="/">Beranda</a> / <a href="/admin">Admin</a> / Produk</div>
+  <div class="mb-3">
+    <div class="section-t">Kelola produk</div>
+    <div class="section-s">Tambah produk, ubah harga dan stok, atau nonaktifkan produk dari katalog.</div>
+  </div>
+  <%- include('partials/admin-menu', { menu: 'produk' }) %>
+
+  <div class="card-soft mb-4">
+    <div class="head">
+      <span><%= edit ? 'Ubah produk ' + edit.kode : 'Tambah produk baru' %></span>
+      <% if (edit) { %><a href="/admin/produk" style="font-size:13px">Batal ubah</a><% } %>
+    </div>
+    <div class="body">
+      <form method="post" action="/admin/produk/simpan">
+        <% if (edit) { %><input type="hidden" name="id" value="<%= edit.id %>"><% } %>
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label" for="kode">Kode produk</label>
+            <input class="form-control" id="kode" name="kode" maxlength="12" required
+                   value="<%= edit ? edit.kode : '' %>" <%= edit ? 'readonly' : '' %> placeholder="RB-05">
+            <div class="form-text">Nama file foto: public/img/produk/<em>kode</em>.jpg</div>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label" for="nama">Nama produk</label>
+            <input class="form-control" id="nama" name="nama" maxlength="80" required
+                   value="<%= edit ? edit.nama : '' %>" placeholder="Robusta Lampung">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="asal">Asal</label>
+            <input class="form-control" id="asal" name="asal" required value="<%= edit ? edit.asal : '' %>">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="proses">Proses pascapanen</label>
+            <input class="form-control" id="proses" name="proses" required
+                   value="<%= edit ? edit.proses : '' %>" placeholder="Natural">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="ketinggian">Ketinggian</label>
+            <input class="form-control" id="ketinggian" name="ketinggian"
+                   value="<%= edit ? edit.ketinggian : '' %>" placeholder="800 mdpl">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label" for="harga_kg">Harga / kg (Rp)</label>
+            <input class="form-control" id="harga_kg" name="harga_kg" type="number" min="1000" step="1" required
+                   value="<%= edit ? edit.harga_kg : '' %>">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label" for="stok_kg">Stok (kg)</label>
+            <input class="form-control" id="stok_kg" name="stok_kg" type="number" min="0" step="0.5" required
+                   value="<%= edit ? edit.stok_kg : '' %>">
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="catatan">Catatan rasa / keterangan</label>
+            <input class="form-control" id="catatan" name="catatan" maxlength="300"
+                   value="<%= edit ? edit.catatan : '' %>">
+          </div>
+        </div>
+        <button class="btn btn-leaf mt-3" type="submit"><%= edit ? 'Simpan perubahan' : 'Tambah produk' %></button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card-soft">
+    <div class="head">Daftar produk (<%= produk.length %>)</div>
+    <div class="wrap-tbl">
+      <table class="tbl">
+        <thead>
+          <tr><th>Kode</th><th>Produk</th><th>Asal</th><th class="num">Harga / kg</th><th class="num">Stok</th><th>Status</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+        <% produk.forEach(function (p) { %>
+          <tr>
+            <td style="font-weight:620"><%= p.kode %></td>
+            <td><%= p.nama %><div class="prod-meta"><%= p.proses %> · <%= p.ketinggian %></div></td>
+            <td><%= p.asal %></td>
+            <td class="num"><%= rupiah(p.harga_kg) %></td>
+            <td class="num"><%= p.stok_kg %> kg</td>
+            <td><span class="pill <%= p.aktif ? '' : 'pill-off' %>"><%= p.aktif ? 'tayang' : 'nonaktif' %></span></td>
+            <td>
+              <div class="d-flex gap-1">
+                <a class="btn btn-line btn-sm" href="/admin/produk?ubah=<%= p.id %>">Ubah</a>
+                <form method="post" action="/admin/produk/<%= p.id %>/status" class="m-0">
+                  <button class="btn btn-line btn-sm" type="submit"><%= p.aktif ? 'Nonaktifkan' : 'Tayangkan' %></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

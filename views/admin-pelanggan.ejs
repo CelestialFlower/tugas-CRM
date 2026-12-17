@@ -1,0 +1,52 @@
+<%- include('partials/head', { judul: 'Kelola pelanggan' }) %>
+
+<div class="container py-4" style="max-width:1140px">
+  <div class="crumb"><a href="/">Beranda</a> / <a href="/admin">Admin</a> / Pelanggan</div>
+  <div class="mb-3">
+    <div class="section-t">Kelola data pelanggan</div>
+    <div class="section-s">Lihat profil, segmen, level, dan nilai belanja setiap pelanggan.</div>
+  </div>
+  <%- include('partials/admin-menu', { menu: 'pelanggan' }) %>
+
+  <form method="get" action="/admin/pelanggan" class="d-flex gap-2 flex-wrap mb-3">
+    <input class="form-control" style="max-width:260px" name="q" value="<%= q %>" placeholder="Cari nama, usaha, atau email">
+    <select class="form-select" style="max-width:200px" name="segmen">
+      <option value="">Semua segmen</option>
+      <% SEGMEN.forEach(function (s) { %>
+        <option value="<%= s %>" <%= segmen === s ? 'selected' : '' %>><%= s %></option>
+      <% }) %>
+    </select>
+    <button class="btn btn-line" type="submit">Terapkan</button>
+    <% if (q || segmen) { %><a class="btn btn-line" href="/admin/pelanggan">Reset</a><% } %>
+  </form>
+
+  <div class="card-soft">
+    <div class="head">Pelanggan (<%= pelanggan.length %>)</div>
+    <div class="wrap-tbl">
+      <table class="tbl">
+        <thead>
+          <tr><th>Pelanggan</th><th>Segmen</th><th>Level</th><th class="num">Poin</th><th class="num">Pesanan</th><th class="num">Total belanja</th><th>Terakhir pesan</th><th></th></tr>
+        </thead>
+        <tbody>
+        <% if (pelanggan.length === 0) { %>
+          <tr><td colspan="8"><div class="empty" style="padding:26px 10px">Tidak ada pelanggan yang cocok.</div></td></tr>
+        <% } %>
+        <% pelanggan.forEach(function (c) { %>
+          <tr>
+            <td><div style="font-weight:620"><%= c.nama %></div><div class="prod-meta"><%= c.usaha || '-' %> · <%= c.email %></div></td>
+            <td><%= c.segmen %></td>
+            <td><span class="pill <%= c.level === 'Platinum' ? 'pill-sand' : '' %>"><%= c.level %></span></td>
+            <td class="num"><%= c.poin %></td>
+            <td class="num"><%= c.jml_pesanan %></td>
+            <td class="num"><%= rupiah(c.total_belanja) %></td>
+            <td><%= c.terakhir ? tanggal(c.terakhir) : '-' %></td>
+            <td><a class="btn btn-line btn-sm" href="/admin/pelanggan/<%= c.id %>">Detail</a></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

@@ -9,6 +9,7 @@
     </div>
     <span class="pill pill-sand">masuk sebagai <%= user.nama %></span>
   </div>
+  <%- include('partials/admin-menu', { menu: 'ringkasan' }) %>
 
   <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3"><div class="stat-box">
@@ -40,11 +41,11 @@
     <div class="wrap-tbl">
       <table class="tbl">
         <thead>
-          <tr><th>Kode</th><th>Pembeli</th><th>Tanggal</th><th class="num">Total</th><th>Status</th><th>Ubah status</th></tr>
+          <tr><th>Kode</th><th>Pembeli</th><th>Tanggal</th><th class="num">Total</th><th>Status</th><th>Pembayaran</th><th>Ubah status</th></tr>
         </thead>
         <tbody>
         <% if (pesanan.length === 0) { %>
-          <tr><td colspan="6"><div class="empty" style="padding:26px 10px">Belum ada pesanan.</div></td></tr>
+          <tr><td colspan="7"><div class="empty" style="padding:26px 10px">Belum ada pesanan.</div></td></tr>
         <% } %>
         <% pesanan.forEach(function (p) { %>
           <tr>
@@ -54,8 +55,21 @@
               <div class="prod-meta"><%= p.segmen %></div>
             </td>
             <td><%= tanggal(p.dibuat) %></td>
-            <td class="num"><%= rupiah(p.total) %></td>
+            <td class="num"><%= rupiah(p.total) %><% if (p.diskon > 0) { %><div class="prod-meta">potongan <%= rupiah(p.diskon) %> (<%= p.promo_kode %>)</div><% } %></td>
             <td><span class="pill <%= p.status === 'menunggu' ? 'pill-warn' : (p.status === 'batal' ? 'pill-off' : '') %>"><%= p.status %></span></td>
+            <td>
+              <% if (p.status === 'batal') { %>
+                <span class="prod-meta">-</span>
+              <% } else { %>
+              <span class="pill <%= p.status_bayar === 'dibayar' ? '' : 'pill-warn' %>"><%= p.status_bayar === 'menunggu_konfirmasi' ? 'menunggu konfirmasi' : p.status_bayar %></span>
+              <% } %>
+              <% if (p.status_bayar !== 'dibayar' && p.status !== 'batal') { %>
+                <form method="post" action="/admin/pesanan/<%= p.id %>/bayar" class="mt-1">
+                  <input type="hidden" name="aksi" value="konfirmasi">
+                  <button class="btn btn-line btn-sm" type="submit">Konfirmasi dibayar</button>
+                </form>
+              <% } %>
+            </td>
             <td>
               <form method="post" action="/admin/pesanan/<%= p.id %>" class="d-flex gap-1">
                 <select class="form-select form-select-sm" name="status" style="width:118px">

@@ -1,0 +1,16 @@
+<%
+  const menuAktif = locals.menu || '';
+  const daftarMenu = [
+    ['ringkasan', '/admin', 'Ringkasan'],
+    ['produk', '/admin/produk', 'Produk'],
+    ['pelanggan', '/admin/pelanggan', 'Pelanggan'],
+    ['promo', '/admin/promo', 'Promo'],
+    ['laporan', '/admin/laporan', 'Laporan'],
+  ];
+%>
+<div class="d-flex gap-2 flex-wrap mb-4">
+  <% daftarMenu.forEach(function (m) { %>
+    <% if (user.role === 'owner' && m[0] !== 'laporan') { return; } %>
+    <a class="btn btn-sm <%= menuAktif === m[0] ? 'btn-leaf' : 'btn-line' %>" href="<%= m[1] %>"><%= m[2] %></a>
+  <% }) %>
+</div>

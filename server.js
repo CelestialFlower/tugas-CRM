@@ -5,6 +5,7 @@ const express = require('express');
 const session = require('express-session');
 const db = require('./db');
 const A = require('./auth');
+const F = require('./fitur-baru');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -138,7 +139,12 @@ app.get('/keranjang', (req, res) => {
   res.locals.aktif = 'keranjang';
   const { baris, subtotal } = isiKeranjang(req);
   const ongkir = hitungOngkir(subtotal);
-  res.render('keranjang', { baris, subtotal, ongkir, total: subtotal + ongkir });
+  const pr = F.terapkanPromo(req, subtotal);
+  if (pr.galat) res.locals.galat = pr.galat;
+  res.render('keranjang', {
+    baris, subtotal, ongkir, diskon: pr.diskon, promo: pr.promo,
+    total: subtotal - pr.diskon + ongkir,
+  });
 });
 
 app.post('/keranjang/ubah', (req, res) => {
@@ -223,6 +229,7 @@ app.post('/masuk', (req, res) => {
   A.masuk(req, u);
   const pulang = req.session.pulang;
   delete req.session.pulang;
+  if (!pulang && u.role === 'owner') return res.redirect('/admin/laporan');
   res.redirect(pulang || '/profil?info=' + encodeURIComponent('Selamat datang, ' + u.nama));
 });
 
@@ -248,14 +255,22 @@ app.post('/checkout', A.perluMasuk, (req, res) => {
   }
 
   const ongkir = hitungOngkir(subtotal);
-  const total = subtotal + ongkir;
+  const pr = F.terapkanPromo(req, subtotal);
+  if (pr.galat) {
+    return res.redirect('/keranjang?galat=' + encodeURIComponent(pr.galat));
+  }
+  const total = subtotal - pr.diskon + ongkir;
   const kode = kodePesanan();
 
   db.exec('BEGIN');
   try {
     const r = db.prepare(
-      'INSERT INTO pesanan (kode, user_id, subtotal, ongkir, total, alamat, catatan) VALUES (?,?,?,?,?,?,?)'
-    ).run(kode, req.session.user.id, subtotal, ongkir, total, alamat, (req.body.catatan || '').trim());
+      'INSERT INTO pesanan (kode, user_id, subtotal, ongkir, total, alamat, catatan, diskon, promo_kode) VALUES (?,?,?,?,?,?,?,?,?)'
+    ).run(kode, req.session.user.id, subtotal, ongkir, total, alamat, (req.body.catatan || '').trim(),
+      pr.diskon, pr.promo ? pr.promo.kode : null);
+    if (pr.promo) {
+      db.prepare('UPDATE promo SET dipakai = dipakai + 1 WHERE id = ?').run(pr.promo.id);
+    }
 
     const pid = Number(r.lastInsertRowid);
     const insertItem = db.prepare(
@@ -268,6 +283,7 @@ app.post('/checkout', A.perluMasuk, (req, res) => {
     }
     db.exec('COMMIT');
     req.session.keranjang = [];
+    delete req.session.promo;
     res.redirect('/profil?info=' + encodeURIComponent('Pesanan ' + kode + ' dibuat. Menunggu verifikasi admin'));
   } catch (e) {
     db.exec('ROLLBACK');
@@ -298,7 +314,10 @@ app.get('/profil', A.perluMasuk, (req, res) => {
   const totalBelanja = db.prepare(
     "SELECT COALESCE(SUM(total),0) t FROM pesanan WHERE user_id = ? AND status IN ('dikirim','selesai')"
   ).get(u.id).t;
-  res.render('profil', { u, pesanan, peta, poin, totalBelanja });
+  const voucher = db.prepare(
+    'SELECT * FROM promo WHERE user_id = ? AND aktif = 1 AND dipakai < pakai_maks ORDER BY id DESC'
+  ).all(u.id);
+  res.render('profil', { u, pesanan, peta, poin, totalBelanja, voucher });
 });
 
 app.get('/sampel', A.perluMasuk, (req, res) => {
@@ -452,7 +471,10 @@ app.post('/admin/pesanan/:id', A.perluAdmin, (req, res) => {
       poin > 0 ? 'Pesanan selesai, ' + poin + ' poin diberikan' : 'Pesanan selesai'
     ));
   }
-  if (status === 'batal') {
+  if (status === 'batal' && p.status !== 'batal') {
+    if (p.promo_kode) {
+      db.prepare('UPDATE promo SET dipakai = MAX(dipakai - 1, 0) WHERE kode = ?').run(p.promo_kode);
+    }
     const item = db.prepare('SELECT * FROM pesanan_item WHERE pesanan_id = ?').all(id);
     for (const i of item) {
       db.prepare('UPDATE produk SET stok_kg = stok_kg + ? WHERE id = ?').run(i.qty_kg, i.produk_id);
@@ -486,6 +508,9 @@ app.post('/admin/sampel/:id', A.perluAdmin, (req, res) => {
   db.prepare('UPDATE sampel SET status = ? WHERE id = ?').run(status, id);
   res.redirect('/admin?info=' + encodeURIComponent('Status sampel diperbarui'));
 });
+
+// Fitur Worksheet 6 (kelola produk, pelanggan, promo, laporan, tukar poin, pembayaran)
+F.pasang(app, { isiKeranjang });
 
 // --------------------------------------------------------------------- 404
 app.use((req, res) => {

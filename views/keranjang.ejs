@@ -67,6 +67,12 @@
               <span style="color:var(--ink-soft)">Subtotal</span>
               <span><%= rupiah(subtotal) %></span>
             </div>
+            <% if (diskon > 0) { %>
+              <div class="d-flex justify-content-between mb-2" style="font-size:14px">
+                <span style="color:var(--ink-soft)">Potongan (<%= promo.kode %>)</span>
+                <span style="color:var(--leaf)">- <%= rupiah(diskon) %></span>
+              </div>
+            <% } %>
             <div class="d-flex justify-content-between mb-2" style="font-size:14px">
               <span style="color:var(--ink-soft)">Ongkir</span>
               <span><%= ongkir === 0 ? 'Gratis' : rupiah(ongkir) %></span>
@@ -76,6 +82,21 @@
               <span style="font-weight:650">Total</span>
               <span class="price"><%= rupiah(total) %></span>
             </div>
+
+            <% if (user) { %>
+              <% if (promo) { %>
+                <form method="post" action="/keranjang/promo/hapus" class="d-flex justify-content-between align-items-center mb-3" style="font-size:13px">
+                  <span>Kode <strong><%= promo.kode %></strong> dipakai</span>
+                  <button class="btn btn-line btn-sm" type="submit">Lepas</button>
+                </form>
+              <% } else { %>
+                <form method="post" action="/keranjang/promo" class="d-flex gap-2 mb-3">
+                  <input class="form-control form-control-sm" name="kode" maxlength="20"
+                         style="text-transform:uppercase" placeholder="Kode promo atau voucher">
+                  <button class="btn btn-line btn-sm" type="submit">Pakai</button>
+                </form>
+              <% } %>
+            <% } %>
 
             <% if (!user) { %>
               <div class="alert-soft mb-3" style="font-size:13px">

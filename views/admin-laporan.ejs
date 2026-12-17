@@ -1,0 +1,86 @@
+<%- include('partials/head', { judul: 'Laporan' }) %>
+
+<div class="container py-4" style="max-width:1140px">
+  <div class="crumb"><a href="/">Beranda</a> / <%- user.role === 'admin' ? '<a href="/admin">Admin</a> / ' : '' %>Laporan</div>
+  <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+    <div>
+      <div class="section-t">Laporan penjualan dan pelanggan</div>
+      <div class="section-s">Dihitung dari pesanan berstatus dikirim atau selesai.</div>
+    </div>
+    <span class="pill pill-sand">masuk sebagai <%= user.nama %></span>
+  </div>
+  <%- include('partials/admin-menu', { menu: 'laporan' }) %>
+
+  <form method="get" action="/admin/laporan" class="d-flex gap-2 flex-wrap align-items-end mb-4">
+    <div><label class="form-label" for="dari">Dari tanggal</label>
+      <input class="form-control" id="dari" name="dari" type="date" value="<%= dari %>"></div>
+    <div><label class="form-label" for="sampai">Sampai tanggal</label>
+      <input class="form-control" id="sampai" name="sampai" type="date" value="<%= sampai %>"></div>
+    <button class="btn btn-line" type="submit">Terapkan</button>
+    <% if (dari || sampai) { %><a class="btn btn-line" href="/admin/laporan">Reset</a><% } %>
+    <button class="btn btn-line ms-auto" type="button" onclick="window.print()">Cetak</button>
+  </form>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="stat-box"><div class="n" style="font-size:19px"><%= rupiah(ringkas.omzet) %></div><div class="l">Omzet periode ini</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-box"><div class="n"><%= ringkas.n %></div><div class="l">Pesanan terkirim / selesai</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-box"><div class="n" style="font-size:19px"><%= rupiah(Math.round(ringkas.rata)) %></div><div class="l">Rata-rata nilai pesanan</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-box"><div class="n"><%= aktif90 %> <small style="font-size:13px;font-weight:500">dari <%= semuaPelanggan %></small></div><div class="l">Pelanggan aktif (90 hari terakhir)</div></div></div>
+  </div>
+
+  <div class="card-soft mb-4">
+    <div class="head">Omzet per segmen pelanggan</div>
+    <div class="wrap-tbl">
+      <table class="tbl">
+        <thead><tr><th>Segmen</th><th class="num">Pelanggan</th><th class="num">Pesanan</th><th class="num">Omzet</th><th class="num">Kontribusi</th></tr></thead>
+        <tbody>
+        <% if (perSegmen.length === 0) { %><tr><td colspan="5"><div class="empty" style="padding:22px 10px">Belum ada data penjualan pada periode ini.</div></td></tr><% } %>
+        <% perSegmen.forEach(function (s) { %>
+          <tr><td style="font-weight:620"><%= s.segmen %></td><td class="num"><%= s.pelanggan %></td><td class="num"><%= s.pesanan %></td>
+            <td class="num"><%= rupiah(s.omzet) %></td>
+            <td class="num"><%= ringkas.omzet > 0 ? Math.round(s.omzet / ringkas.omzet * 100) : 0 %>%</td></tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="card-soft">
+        <div class="head">Produk terlaris</div>
+        <div class="wrap-tbl"><table class="tbl">
+          <thead><tr><th>Produk</th><th class="num">Terjual</th><th class="num">Omzet</th></tr></thead>
+          <tbody>
+          <% if (terlaris.length === 0) { %><tr><td colspan="3" class="form-text">Belum ada data.</td></tr><% } %>
+          <% terlaris.forEach(function (t) { %>
+            <tr><td><%= t.nama %><div class="prod-meta"><%= t.kode %></div></td><td class="num"><%= t.kg %> kg</td><td class="num"><%= rupiah(t.omzet) %></td></tr>
+          <% }) %>
+          </tbody></table></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card-soft">
+        <div class="head">Pelanggan dengan belanja terbesar</div>
+        <div class="wrap-tbl"><table class="tbl">
+          <thead><tr><th>Pelanggan</th><th class="num">Pesanan</th><th class="num">Total</th></tr></thead>
+          <tbody>
+          <% if (teratas.length === 0) { %><tr><td colspan="3" class="form-text">Belum ada data.</td></tr><% } %>
+          <% teratas.forEach(function (t) { %>
+            <tr><td><%= t.nama %><div class="prod-meta"><%= t.usaha || '-' %> · <%= t.segmen %></div></td><td class="num"><%= t.pesanan %></td><td class="num"><%= rupiah(t.total) %></td></tr>
+          <% }) %>
+          </tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-soft">
+    <div class="head">Layanan pelanggan</div>
+    <div class="body" style="font-size:14px">
+      Dari <strong><%= tiket.total %></strong> tiket pengaduan, <strong><%= tiket.selesai %></strong> sudah selesai
+      (<%= tiket.total > 0 ? Math.round(tiket.selesai / tiket.total * 100) : 0 %>%).
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

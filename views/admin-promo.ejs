@@ -1,0 +1,83 @@
+<%- include('partials/head', { judul: 'Kelola promo' }) %>
+
+<div class="container py-4" style="max-width:1140px">
+  <div class="crumb"><a href="/">Beranda</a> / <a href="/admin">Admin</a> / Promo</div>
+  <div class="mb-3">
+    <div class="section-t">Kelola promo</div>
+    <div class="section-s">Buat kode promo yang dipakai pelanggan di keranjang. Voucher hasil tukar poin ikut tampil di bawah.</div>
+  </div>
+  <%- include('partials/admin-menu', { menu: 'promo' }) %>
+
+  <div class="card-soft mb-4">
+    <div class="head">Buat promo baru</div>
+    <div class="body">
+      <form method="post" action="/admin/promo/tambah">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label" for="kode">Kode promo</label>
+            <input class="form-control" id="kode" name="kode" maxlength="20" required style="text-transform:uppercase" placeholder="HARIKOPI">
+          </div>
+          <div class="col-md-5">
+            <label class="form-label" for="judul">Judul</label>
+            <input class="form-control" id="judul" name="judul" maxlength="80" required placeholder="Promo hari kopi nasional">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label" for="jenis">Jenis</label>
+            <select class="form-select" id="jenis" name="jenis">
+              <option value="persen">Persen (%)</option>
+              <option value="nominal">Nominal (Rp)</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label" for="nilai">Nilai</label>
+            <input class="form-control" id="nilai" name="nilai" type="number" min="1" step="1" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="berlaku_sampai">Berlaku sampai (opsional)</label>
+            <input class="form-control" id="berlaku_sampai" name="berlaku_sampai" type="date" min="<%= hariIni %>">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="pakai_maks">Kuota pemakaian (opsional)</label>
+            <input class="form-control" id="pakai_maks" name="pakai_maks" type="number" min="1" step="1" placeholder="tanpa batas">
+          </div>
+        </div>
+        <button class="btn btn-leaf mt-3" type="submit">Buat promo</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card-soft">
+    <div class="head">Daftar promo dan voucher (<%= promo.length %>)</div>
+    <div class="wrap-tbl">
+      <table class="tbl">
+        <thead>
+          <tr><th>Kode</th><th>Judul</th><th>Potongan</th><th>Berlaku sampai</th><th>Terpakai</th><th>Pemilik</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+        <% promo.forEach(function (p) {
+             const lewat = p.berlaku_sampai && p.berlaku_sampai < hariIni;
+             const habis = p.pakai_maks != null && p.dipakai >= p.pakai_maks;
+             const label = !p.aktif ? 'nonaktif' : lewat ? 'kedaluwarsa' : habis ? 'habis' : 'aktif';
+        %>
+          <tr>
+            <td style="font-weight:620"><%= p.kode %></td>
+            <td><%= p.judul %></td>
+            <td><%= p.jenis === 'persen' ? p.nilai + '%' : rupiah(p.nilai) %></td>
+            <td><%= p.berlaku_sampai ? tanggal(p.berlaku_sampai) : 'tanpa batas' %></td>
+            <td><%= p.dipakai %><%= p.pakai_maks != null ? ' / ' + p.pakai_maks : '' %></td>
+            <td><%= p.pemilik || 'semua pelanggan' %></td>
+            <td><span class="pill <%= label === 'aktif' ? '' : 'pill-off' %>"><%= label %></span></td>
+            <td>
+              <form method="post" action="/admin/promo/<%= p.id %>/status" class="m-0">
+                <button class="btn btn-line btn-sm" type="submit"><%= p.aktif ? 'Nonaktifkan' : 'Aktifkan' %></button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

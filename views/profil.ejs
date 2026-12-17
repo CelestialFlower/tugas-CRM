@@ -51,6 +51,25 @@
           </div>
           <div class="form-text mt-1">Setara potongan <%= rupiah(Math.floor(u.poin / 500) * 75000) %>.</div>
 
+          <hr style="border-color:var(--line)">
+          <div style="font-size:13px;font-weight:620" class="mb-2">Tukar poin</div>
+          <% [[500, 75000], [1000, 160000], [2000, 350000]].forEach(function (r) { %>
+            <form method="post" action="/profil/tukar" class="d-flex justify-content-between align-items-center mb-2" style="font-size:13px">
+              <input type="hidden" name="paket" value="<%= r[0] %>">
+              <span><%= r[0] %> poin &rarr; potongan <%= rupiah(r[1]) %></span>
+              <button class="btn btn-line btn-sm" type="submit" <%= u.poin < r[0] ? 'disabled' : '' %>>Tukar</button>
+            </form>
+          <% }) %>
+          <% if (voucher.length > 0) { %>
+            <div style="font-size:13px;font-weight:620" class="mt-3 mb-1">Voucher saya</div>
+            <% voucher.forEach(function (v) { %>
+              <div class="d-flex justify-content-between" style="font-size:13px">
+                <strong><%= v.kode %></strong><span><%= rupiah(v.nilai) %></span>
+              </div>
+            <% }) %>
+            <div class="form-text">Masukkan kode di keranjang. Satu voucher untuk satu pesanan.</div>
+          <% } %>
+
           <a class="btn btn-line btn-sm w-100 mt-3" href="/sampel">Minta sampel kopi</a>
           <a class="btn btn-line btn-sm w-100 mt-2" href="/pengaduan">Ajukan pengaduan</a>
         </div>
@@ -116,7 +135,7 @@
                     <div style="font-size:13px"><%= i.nama %> · <%= i.qty_kg %> kg</div>
                   <% }) %>
                 </td>
-                <td class="num"><%= rupiah(p.total) %></td>
+                <td class="num"><%= rupiah(p.total) %><% if (p.diskon > 0) { %><div class="prod-meta">potongan <%= rupiah(p.diskon) %> (<%= p.promo_kode %>)</div><% } %></td>
                 <td>
                   <%
                     const warna = p.status === 'selesai' ? 'pill'
@@ -124,6 +143,14 @@
                       : p.status === 'menunggu' ? 'pill pill-warn' : 'pill';
                   %>
                   <span class="<%= warna %>"><%= p.status %></span>
+                  <% if (p.status !== 'batal') { %>
+                    <div class="mt-1"><span class="pill <%= p.status_bayar === 'dibayar' ? '' : 'pill-warn' %>">bayar: <%= p.status_bayar === 'menunggu_konfirmasi' ? 'menunggu konfirmasi' : p.status_bayar %></span></div>
+                  <% } %>
+                  <% if (p.status_bayar === 'belum' && p.status !== 'menunggu' && p.status !== 'batal') { %>
+                    <form method="post" action="/pesanan/<%= p.id %>/bayar" class="mt-1">
+                      <button class="btn btn-line btn-sm" type="submit">Saya sudah bayar</button>
+                    </form>
+                  <% } %>
                 </td>
               </tr>
             <% }) %>
@@ -135,7 +162,8 @@
       <div class="alert-soft mt-4" style="font-size:13px">
         <span>i</span>
         <span>Poin baru masuk setelah admin menandai pesanan <strong>selesai</strong>.
-          Pesanan yang dibatalkan tidak menghasilkan poin.</span>
+          Pesanan yang dibatalkan tidak menghasilkan poin. Pembayaran dilakukan setelah pesanan
+          disetujui admin, lalu tekan &ldquo;Saya sudah bayar&rdquo; agar admin memeriksanya.</span>
       </div>
     </div>
   </div>

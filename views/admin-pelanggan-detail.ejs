@@ -1,0 +1,94 @@
+<%- include('partials/head', { judul: 'Detail pelanggan' }) %>
+
+<div class="container py-4" style="max-width:1140px">
+  <div class="crumb"><a href="/">Beranda</a> / <a href="/admin">Admin</a> / <a href="/admin/pelanggan">Pelanggan</a> / <%= c.nama %></div>
+  <%- include('partials/admin-menu', { menu: 'pelanggan' }) %>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card-soft">
+        <div class="head">Profil pelanggan</div>
+        <div class="body">
+          <div style="font-weight:680;font-size:15.5px"><%= c.nama %></div>
+          <div class="prod-meta mb-2"><%= c.email %></div>
+          <div class="d-flex gap-2 flex-wrap mb-3">
+            <span class="pill">Member <%= c.level %></span>
+            <span class="pill pill-off"><%= c.poin %> poin</span>
+          </div>
+          <div class="d-flex justify-content-between mb-3" style="font-size:13px">
+            <span style="color:var(--ink-soft)">Total belanja</span><span style="font-weight:620"><%= rupiah(total) %></span>
+          </div>
+          <form method="post" action="/admin/pelanggan/<%= c.id %>">
+            <label class="form-label" for="usaha">Nama usaha</label>
+            <input class="form-control mb-2" id="usaha" name="usaha" maxlength="80" value="<%= c.usaha || '' %>">
+            <label class="form-label" for="telepon">Telepon</label>
+            <input class="form-control mb-2" id="telepon" name="telepon" value="<%= c.telepon || '' %>">
+            <label class="form-label" for="segmen">Segmen</label>
+            <select class="form-select mb-3" id="segmen" name="segmen">
+              <% SEGMEN.forEach(function (s) { %>
+                <option value="<%= s %>" <%= c.segmen === s ? 'selected' : '' %>><%= s %></option>
+              <% }) %>
+            </select>
+            <button class="btn btn-leaf w-100" type="submit">Simpan perubahan</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="card-soft mb-4">
+        <div class="head">Riwayat pesanan</div>
+        <div class="wrap-tbl">
+          <table class="tbl">
+            <thead><tr><th>Kode</th><th>Tanggal</th><th class="num">Total</th><th>Status</th><th>Bayar</th></tr></thead>
+            <tbody>
+            <% if (pesanan.length === 0) { %><tr><td colspan="5"><div class="empty" style="padding:20px 10px">Belum ada pesanan.</div></td></tr><% } %>
+            <% pesanan.forEach(function (p) { %>
+              <tr><td style="font-weight:620"><%= p.kode %></td><td><%= tanggal(p.dibuat) %></td>
+                <td class="num"><%= rupiah(p.total) %></td><td><%= p.status %></td><td><%= p.status_bayar %></td></tr>
+            <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="card-soft">
+            <div class="head">Pengaduan</div>
+            <div class="wrap-tbl"><table class="tbl"><tbody>
+              <% if (tiket.length === 0) { %><tr><td class="form-text">Belum ada pengaduan.</td></tr><% } %>
+              <% tiket.forEach(function (t) { %>
+                <tr><td><div style="font-weight:620"><%= t.tiket %></div><div class="prod-meta"><%= tanggal(t.dibuat) %></div></td><td><%= t.status %></td></tr>
+              <% }) %>
+            </tbody></table></div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card-soft">
+            <div class="head">Permintaan sampel</div>
+            <div class="wrap-tbl"><table class="tbl"><tbody>
+              <% if (sampel.length === 0) { %><tr><td class="form-text">Belum ada permintaan.</td></tr><% } %>
+              <% sampel.forEach(function (s) { %>
+                <tr><td><div style="font-weight:620"><%= s.nama %></div><div class="prod-meta"><%= s.gram %> gram · <%= tanggal(s.dibuat) %></div></td><td><%= s.status %></td></tr>
+              <% }) %>
+            </tbody></table></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-soft mt-4">
+        <div class="head">Riwayat poin</div>
+        <div class="wrap-tbl"><table class="tbl"><tbody>
+          <% if (poin.length === 0) { %><tr><td class="form-text">Belum ada riwayat poin.</td></tr><% } %>
+          <% poin.forEach(function (r) { %>
+            <tr><td><%= r.ket || r.jenis %><div class="prod-meta"><%= tanggal(r.dibuat) %></div></td>
+              <td class="num" style="font-weight:620"><%= (r.poin > 0 ? '+' : '') + r.poin %></td></tr>
+          <% }) %>
+        </tbody></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>
